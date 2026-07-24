@@ -12,7 +12,7 @@ print("API Key:", os.getenv("GEMINI_API_KEY")[:10])
 genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 
 model = genai.GenerativeModel(
-    "gemini-2.5-flash",
+    "gemini-2.0-flash",
     generation_config={
         "temperature": 0
     }
