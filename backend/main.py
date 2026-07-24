@@ -6,20 +6,27 @@ import fitz  # PyMuPDF
 import os
 
 load_dotenv()
+
 print("API Key:", os.getenv("GEMINI_API_KEY")[:10])
 
 genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
-model = genai.GenerativeModel("gemini-2.5-flash")
+
+model = genai.GenerativeModel(
+    "gemini-2.5-flash",
+    generation_config={
+        "temperature": 0
+    }
+)
 
 app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-allow_origins=[
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "https://ai-resume-analyzer-bay-ten.vercel.app",
-],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://ai-resume-analyzer-bay-ten.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -51,7 +58,17 @@ async def analyze_resume(file: UploadFile = File(...)):
     prompt = f"""
 You are an ATS Resume Expert.
 
-Analyze the following resume.
+Analyze the resume using a fixed ATS scoring system.
+
+Calculate ATS score based on:
+
+- Skills match: 30 points
+- Projects and experience: 25 points
+- Education: 15 points
+- Resume formatting: 15 points
+- ATS keywords compatibility: 15 points
+
+The same resume should receive the same ATS score every time.
 
 Return ONLY valid JSON.
 
